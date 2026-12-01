@@ -122,7 +122,7 @@ public final class ButtonManager extends ListenerAdapter {
             return;
         }
 
-        replyEphemeral(event, "게임 참가 안내", "✅ 취소 완료!", 0x57F287);
+        replyEphemeral(event, game, "게임 참가 안내", "✅ 취소 완료!", 0x57F287);
         Map<String, InteractionHook> hooks = participantHooks.get(game.getId());
         if (hooks != null) hooks.remove(event.getUser().getId());
         if (wasFull) sendAnnouncement(event, game, "게임 시작 안내", "참가자가 부족합니다.");
@@ -194,7 +194,7 @@ public final class ButtonManager extends ListenerAdapter {
                 sendNightPrompt(event, game, player, action.getAbility(), action.getPrompt(), night);
             }
         }
-        gameTimer.schedule(() -> finishNight(event, game, version, night), 10, TimeUnit.SECONDS);
+        gameTimer.schedule(() -> finishNight(event, game, version, night), 15, TimeUnit.SECONDS);
     }
 
     private void sendNightPrompt(ButtonInteractionEvent event, Game game, Player actor, NightAbility ability,
