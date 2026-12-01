@@ -286,7 +286,7 @@ public final class ButtonManager extends ListenerAdapter {
     private void broadcastMafiaTarget(Game game) {
         String targetName = game.getPlayerName(game.getMafiaTargetId());
         net.dv8tion.jda.api.entities.MessageEmbed update = new EmbedBuilder()
-                .setTitle("마피아 공동 처형 대상")
+                .setTitle("처형 대상")
                 .setDescription("현재 대상: `" + targetName + "`님")
                 .setColor(0xED4245).build();
         for (Player player : game.getAlivePlayers()) {
