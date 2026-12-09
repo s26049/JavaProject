@@ -32,6 +32,7 @@ public final class ButtonManager extends ListenerAdapter {
     private static final String NIGHT_PREFIX = "mafia:night:";
     private static final String VOTE_PREFIX = "mafia:vote:";
     private static final String TRIAL_PREFIX = "mafia:trial:";
+    private static final int DAY_CHAT_RESTORE_DELAY_SECONDS = 5;
     private final Map<String, Map<String, InteractionHook>> participantHooks = new ConcurrentHashMap<>();
 
     private final GameManager gameManager;
@@ -331,6 +332,7 @@ public final class ButtonManager extends ListenerAdapter {
             String winner = game.checkWinner();
             if (winner != null) {
                 announceGameEnd(event, game, winner);
+                speechPermissions.restoreAfterNight(event.getJDA(), game);
                 speechPermissions.restoreDeadPlayers(event.getJDA(), game);
                 participantHooks.remove(game.getId());
                 gameManager.removeGame(game.getId());
@@ -339,7 +341,11 @@ public final class ButtonManager extends ListenerAdapter {
                         .sendMessageEmbeds(new EmbedBuilder().setTitle(night + "번째 낮")
                                 .setDescription(outcome + "\n대화를 통해 추리하세요.")
                                 .setColor(0x5865F2).build())
-                        .queue(message -> startDayTimer(event, game));
+                        .queue(message -> {
+                            startDayTimer(event, game);
+                            gameTimer.schedule(() -> speechPermissions.restoreAfterNight(event.getJDA(), game),
+                                    DAY_CHAT_RESTORE_DELAY_SECONDS, TimeUnit.SECONDS);
+                        });
             }
         };
         String killedId = game.getRecentlyKilledId();

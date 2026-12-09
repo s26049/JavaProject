@@ -22,6 +22,7 @@ final class ChannelSpeechPermissionManager {
     private final Map<String, Map<String, Map<Permission, Integer>>> defenseSnapshots = new ConcurrentHashMap<>();
     private final Map<String, Map<String, Map<Permission, Integer>>> deadPlayerSnapshots = new ConcurrentHashMap<>();
     private final Map<String, Map<String, Map<Permission, Integer>>> nightSnapshots = new ConcurrentHashMap<>();
+    private final Map<String, Map<String, Map<Permission, Integer>>> daySnapshots = new ConcurrentHashMap<>();
 
     void silenceAlivePlayers(JDA jda, Game game, Runnable whenComplete) {
         TextChannel channel = jda.getTextChannelById(game.getChannelId());
@@ -48,7 +49,6 @@ final class ChannelSpeechPermissionManager {
             whenComplete.run();
             return;
         }
-        TextChannel channel = jda.getTextChannelById(game.getChannelId());
         Map<String, Map<Permission, Integer>> livingSnapshots = new ConcurrentHashMap<>();
         snapshots.forEach((playerId, snapshot) -> {
             if (playerId.equals(killedId)) {
@@ -58,7 +58,12 @@ final class ChannelSpeechPermissionManager {
                 livingSnapshots.put(playerId, snapshot);
             }
         });
-        restore(jda, game, livingSnapshots, whenComplete);
+        if (!livingSnapshots.isEmpty()) daySnapshots.put(game.getId(), livingSnapshots);
+        whenComplete.run();
+    }
+
+    void restoreAfterNight(JDA jda, Game game) {
+        restore(jda, game, daySnapshots.remove(game.getId()), () -> { });
     }
 
     void restrictDefense(JDA jda, Game game, String candidateId, Runnable whenComplete) {
