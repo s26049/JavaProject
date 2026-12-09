@@ -256,9 +256,13 @@ public final class ButtonManager extends ListenerAdapter {
         }
         if (ability == NightAbility.POLICE) {
             if (!game.selectNightTarget(event.getUser().getId(), targetId, ability)) {
-                replyEphemeral(event, game, "조사 안내", "이미 조사했거나 지금은 조사할 수 없습니다.", 0xED4245);
+                replyEphemeral(event, game, "조사 안내", "조사는 한 번만 할 수 있습니다.", 0xED4245);
                 return;
             }
+            List<net.dv8tion.jda.api.components.MessageTopLevelComponent> disabledRows = new ArrayList<>();
+            event.getMessage().getComponents().forEach(component ->
+                    disabledRows.add(((ActionRow) component).asDisabled()));
+            event.getMessage().editMessageComponents(disabledRows).queue(null, error -> { });
             String result = game.investigate(targetId);
             Player target = game.getPlayers().stream().filter(player -> player.getId().equals(targetId)).findFirst().orElseThrow();
             event.replyEmbeds(new EmbedBuilder().setTitle("수색 결과")
