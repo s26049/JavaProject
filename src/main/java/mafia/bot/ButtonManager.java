@@ -94,7 +94,9 @@ public final class ButtonManager extends ListenerAdapter {
 
         Player player = new Player(event.getUser().getId(), event.getUser().getName());
         if (!game.addPlayer(player)) {
-            dismiss(event);
+            String message = game.hasPlayer(player.getId()) ? "이미 참가했습니다." :
+                    game.isFull() ? "참가 인원이 가득 찼습니다." : "지금은 게임에 참가할 수 없습니다.";
+            replyEphemeral(event, game, "게임 참가 안내", message, 0xED4245);
             return;
         }
 
@@ -113,12 +115,12 @@ public final class ButtonManager extends ListenerAdapter {
 
     private void cancel(ButtonInteractionEvent event, Game game) {
         if (game.isStarted()) {
-            dismiss(event);
+            replyEphemeral(event, game, "게임 참가 안내", "게임이 시작되어 참가를 취소할 수 없습니다.", 0xED4245);
             return;
         }
         boolean wasFull = game.isFull();
         if (!game.removePlayer(event.getUser().getId())) {
-            dismiss(event);
+            replyEphemeral(event, game, "게임 참가 안내", "참가 중인 게임이 아니거나 취소할 수 없는 상태입니다.", 0xED4245);
             return;
         }
 
@@ -248,12 +250,13 @@ public final class ButtonManager extends ListenerAdapter {
         Game game = gameManager.getGame(parts[3]);
         String targetId = parts[4];
         if (ability == null || game == null || !game.isNightOpen() || !game.isAlive(event.getUser().getId())) {
-            dismiss(event);
+            if (game != null) replyEphemeral(event, game, "능력 사용 안내", "지금은 능력을 사용할 수 없습니다.", 0xED4245);
+            else dismiss(event);
             return;
         }
         if (ability == NightAbility.POLICE) {
             if (!game.selectNightTarget(event.getUser().getId(), targetId, ability)) {
-                dismiss(event);
+                replyEphemeral(event, game, "조사 안내", "이미 조사했거나 지금은 조사할 수 없습니다.", 0xED4245);
                 return;
             }
             String result = game.investigate(targetId);
@@ -264,7 +267,7 @@ public final class ButtonManager extends ListenerAdapter {
             return;
         }
         if (!game.selectNightTarget(event.getUser().getId(), targetId, ability)) {
-            dismiss(event);
+            replyEphemeral(event, game, "능력 사용 안내", "이미 능력을 사용했거나 지금은 대상을 선택할 수 없습니다.", 0xED4245);
             return;
         }
         if (ability == NightAbility.MAFIA) {
@@ -279,7 +282,7 @@ public final class ButtonManager extends ListenerAdapter {
                         broadcastMafiaTarget(game);
                     });
         } else {
-            replyEphemeral(event, game, "능력 사용 안내", "치료 대상을 선택했습니다.", 0x57F287);
+            replyEphemeral(event, game, "능력 사용 안내", "`" + game.getPlayerName(targetId) + "`님을 치료합니다.", 0x57F287);
         }
     }
 
@@ -475,7 +478,8 @@ public final class ButtonManager extends ListenerAdapter {
         if (game != null && accepted) {
             replyEphemeral(event, game, "투표 완료", "투표가 접수되었습니다.", 0x57F287);
         } else {
-            dismiss(event);
+            if (game != null) replyEphemeral(event, game, "투표 안내", "이미 투표했거나 지금은 투표할 수 없습니다.", 0xED4245);
+            else dismiss(event);
         }
     }
 
@@ -492,7 +496,8 @@ public final class ButtonManager extends ListenerAdapter {
         if (game != null && accepted) {
             replyEphemeral(event, game, "찬반 투표 완료", "찬반 투표가 접수되었습니다.", 0x57F287);
         } else {
-            dismiss(event);
+            if (game != null) replyEphemeral(event, game, "찬반 투표 안내", "이미 투표했거나 지금은 투표할 수 없습니다.", 0xED4245);
+            else dismiss(event);
         }
     }
 
