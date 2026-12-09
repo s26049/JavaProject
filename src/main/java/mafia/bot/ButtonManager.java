@@ -192,7 +192,11 @@ public final class ButtonManager extends ListenerAdapter {
     private void sendNightActions(ButtonInteractionEvent event, Game game, int version) {
         if (!game.isNightOpen()) return;
         int night = game.getNightNumber();
-        sendAnnouncement(event, game, night + "번째 밤", "수상한 움직임에 주목하세요.");
+        TextChannel channel = event.getJDA().getTextChannelById(game.getChannelId());
+        channel.sendMessageEmbeds(countdownEmbed(night + "번째 밤", "수상한 움직임에 주목하세요.", 15))
+                .queue(message -> gameTimer.schedule(
+                                () -> updateNightTimer(event, game, message.getId(), version, night, 14),
+                        1, TimeUnit.SECONDS), error -> { });
         for (Player player : game.getPlayers()) {
             if (!player.isAlive()) continue;
             Role role = player.getRole();
@@ -201,7 +205,21 @@ public final class ButtonManager extends ListenerAdapter {
                 sendNightPrompt(event, game, player, action.getAbility(), action.getPrompt(), night);
             }
         }
-        gameTimer.schedule(() -> finishNight(event, game, version, night), 15, TimeUnit.SECONDS);
+    }
+
+    private void updateNightTimer(ButtonInteractionEvent event, Game game, String messageId,
+                                  int version, int night, int remaining) {
+        if (!game.isNightOpen()) return;
+        event.getJDA().getTextChannelById(game.getChannelId())
+                .editMessageEmbedsById(messageId,
+                        countdownEmbed(night + "번째 밤", "수상한 움직임에 주목하세요.", remaining))
+                .queue(null, error -> { });
+        if (remaining > 0) {
+            gameTimer.schedule(() -> updateNightTimer(event, game, messageId, version, night, remaining - 1),
+                    1, TimeUnit.SECONDS);
+        } else {
+            finishNight(event, game, version, night);
+        }
     }
 
     private void sendNightPrompt(ButtonInteractionEvent event, Game game, Player actor, NightAbility ability,
