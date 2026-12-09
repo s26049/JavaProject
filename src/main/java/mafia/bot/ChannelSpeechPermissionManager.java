@@ -21,6 +21,45 @@ final class ChannelSpeechPermissionManager {
 
     private final Map<String, Map<String, Map<Permission, Integer>>> defenseSnapshots = new ConcurrentHashMap<>();
     private final Map<String, Map<String, Map<Permission, Integer>>> deadPlayerSnapshots = new ConcurrentHashMap<>();
+    private final Map<String, Map<String, Map<Permission, Integer>>> nightSnapshots = new ConcurrentHashMap<>();
+
+    void silenceAlivePlayers(JDA jda, Game game, Runnable whenComplete) {
+        TextChannel channel = jda.getTextChannelById(game.getChannelId());
+        Map<String, Map<Permission, Integer>> snapshots = new ConcurrentHashMap<>();
+        nightSnapshots.put(game.getId(), snapshots);
+        List<Player> players = game.getAlivePlayers();
+        AtomicInteger pending = new AtomicInteger(players.size());
+        if (players.isEmpty()) {
+            whenComplete.run();
+            return;
+        }
+        for (Player player : players) {
+            jda.getGuildById(game.getGuildId()).retrieveMemberById(player.getId()).queue(member -> {
+                snapshots.put(player.getId(), snapshot(channel.getPermissionOverride(member)));
+                channel.upsertPermissionOverride(member).deny(SEND_PERMISSIONS).queue(
+                        ignored -> complete(pending, whenComplete), error -> complete(pending, whenComplete));
+            }, error -> complete(pending, whenComplete));
+        }
+    }
+
+    void finishNight(JDA jda, Game game, String killedId, Runnable whenComplete) {
+        Map<String, Map<Permission, Integer>> snapshots = nightSnapshots.remove(game.getId());
+        if (snapshots == null || snapshots.isEmpty()) {
+            whenComplete.run();
+            return;
+        }
+        TextChannel channel = jda.getTextChannelById(game.getChannelId());
+        Map<String, Map<Permission, Integer>> livingSnapshots = new ConcurrentHashMap<>();
+        snapshots.forEach((playerId, snapshot) -> {
+            if (playerId.equals(killedId)) {
+                deadPlayerSnapshots.computeIfAbsent(game.getId(), ignored -> new ConcurrentHashMap<>())
+                        .put(playerId, snapshot);
+            } else {
+                livingSnapshots.put(playerId, snapshot);
+            }
+        });
+        restore(jda, game, livingSnapshots, whenComplete);
+    }
 
     void restrictDefense(JDA jda, Game game, String candidateId, Runnable whenComplete) {
         TextChannel channel = jda.getTextChannelById(game.getChannelId());

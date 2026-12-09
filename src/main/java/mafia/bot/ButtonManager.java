@@ -186,6 +186,11 @@ public final class ButtonManager extends ListenerAdapter {
     private void startNight(ButtonInteractionEvent event, Game game) {
         int version = game.beginNight();
         if (version < 0) return;
+        speechPermissions.silenceAlivePlayers(event.getJDA(), game, () -> sendNightActions(event, game, version));
+    }
+
+    private void sendNightActions(ButtonInteractionEvent event, Game game, int version) {
+        if (!game.isNightOpen()) return;
         int night = game.getNightNumber();
         sendAnnouncement(event, game, night + "번째 밤", "수상한 움직임에 주목하세요.");
         for (Player player : game.getPlayers()) {
@@ -320,8 +325,7 @@ public final class ButtonManager extends ListenerAdapter {
             }
         };
         String killedId = game.getRecentlyKilledId();
-        if (killedId == null) announceMorning.run();
-        else speechPermissions.silencePlayer(event.getJDA(), game, killedId, announceMorning);
+        speechPermissions.finishNight(event.getJDA(), game, killedId, announceMorning);
     }
 
     private void startDayTimer(ButtonInteractionEvent event, Game game) {
