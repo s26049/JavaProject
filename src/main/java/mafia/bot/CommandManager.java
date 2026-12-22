@@ -18,6 +18,10 @@ public final class CommandManager extends ListenerAdapter {
 
     @Override
     public void onSlashCommandInteraction(SlashCommandInteractionEvent event) {
+        if (event.getName().equals("패치노트")) {
+            event.replyEmbeds(PatchNotes.getEmbed()).queue();
+            return;
+        }
         if (!event.getName().equals("게임생성")) {
             return;
         }

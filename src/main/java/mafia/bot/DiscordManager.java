@@ -30,6 +30,8 @@ public final class DiscordManager {
             for (Guild guild : event.getJDA().getGuilds()) {
                 guild.upsertCommand(Commands.slash("게임생성", "마피아 게임 대기실을 생성합니다."))
                         .queue(command -> { }, error -> { });
+                guild.upsertCommand(Commands.slash("패치노트", "최근 업데이트 내역을 확인합니다."))
+                        .queue(command -> { }, error -> { });
             }
         }
     }
