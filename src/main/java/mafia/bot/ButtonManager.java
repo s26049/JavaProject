@@ -508,7 +508,7 @@ public final class ButtonManager extends ListenerAdapter {
                 && game.getChannelId().equals(event.getChannel().getId())
                 && game.castVote(event.getUser().getId(), parts[3]);
         if (game != null && accepted) {
-            replyEphemeral(event, game, "투표 완료", "투표가 접수되었습니다.", 0x57F287);
+            replyEphemeral(event, game, "투표 완료", "`" + game.getPlayerName(parts[3]) + "`님을 투표했습니다.", 0x57F287);
         } else {
             if (game != null) replyEphemeral(event, game, "투표 안내", "이미 투표했거나 지금은 투표할 수 없습니다.", 0xED4245);
             else dismiss(event);
@@ -526,7 +526,7 @@ public final class ButtonManager extends ListenerAdapter {
                 && (approve || parts[3].equals("oppose"))
                 && game.castTrialVote(event.getUser().getId(), approve);
         if (game != null && accepted) {
-            replyEphemeral(event, game, "찬반 투표 완료", "찬반 투표가 접수되었습니다.", 0x57F287);
+            replyEphemeral(event, game, "찬반 투표 완료", approve ? "처형을 찬성합니다." : "처형을 반대합니다.", 0x57F287);
         } else {
             if (game != null) replyEphemeral(event, game, "찬반 투표 안내", "이미 투표했거나 지금은 투표할 수 없습니다.", 0xED4245);
             else dismiss(event);
