@@ -187,7 +187,7 @@ public final class ButtonManager extends ListenerAdapter {
     private void startNight(ButtonInteractionEvent event, Game game) {
         int version = game.beginNight();
         if (version < 0) return;
-        speechPermissions.silenceAlivePlayers(event.getJDA(), game, () -> sendNightActions(event, game, version));
+        speechPermissions.silenceAllPlayers(event.getJDA(), game, () -> sendNightActions(event, game, version));
     }
 
     private void sendNightActions(ButtonInteractionEvent event, Game game, int version) {

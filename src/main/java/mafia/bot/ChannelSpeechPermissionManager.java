@@ -24,11 +24,11 @@ final class ChannelSpeechPermissionManager {
     private final Map<String, Map<String, Map<Permission, Integer>>> nightSnapshots = new ConcurrentHashMap<>();
     private final Map<String, Map<String, Map<Permission, Integer>>> daySnapshots = new ConcurrentHashMap<>();
 
-    void silenceAlivePlayers(JDA jda, Game game, Runnable whenComplete) {
+    void silenceAllPlayers(JDA jda, Game game, Runnable whenComplete) {
         TextChannel channel = jda.getTextChannelById(game.getChannelId());
         Map<String, Map<Permission, Integer>> snapshots = new ConcurrentHashMap<>();
         nightSnapshots.put(game.getId(), snapshots);
-        List<Player> players = game.getAlivePlayers();
+        List<Player> players = game.getPlayers();
         AtomicInteger pending = new AtomicInteger(players.size());
         if (players.isEmpty()) {
             whenComplete.run();
